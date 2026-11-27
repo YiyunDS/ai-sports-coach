@@ -1,2 +1,5 @@
 local-videos/
 .DS_Store
+# The written report for the challenge holds the children's names and school.
+# It stays on this computer and never goes into the public repo.
+report/
