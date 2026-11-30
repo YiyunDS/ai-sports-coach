@@ -4,7 +4,7 @@
 //  What happens here, step by step:
 //    1. You pick a video, your age, and Beginner or Experienced.
 //    2. You click the skater you want. The tracker (tracker.js) follows
-//       that one skater, and a pose-finding AI (MediaPipe) looks at a
+//       that one skater, and a pose-finding SI (MediaPipe) looks at a
 //       zoomed-in picture of them about 20 times per second to find
 //       their joints.
 //    3. We measure your angles (the math is in angles.js).
@@ -14,7 +14,7 @@
 //       slips. Tap a card in the report and the 3D view goes to that joint.
 //
 //  Your video never leaves your computer. All of this runs in the
-//  browser. (The page only downloads the AI itself from the internet.)
+//  browser. (The page only downloads the SI itself from the internet.)
 //
 //  New words in this file:
 //    "async" and "await" mean "this takes a while - wait for it to
@@ -29,11 +29,11 @@
   var Rb = window.CoachRebuild;   // rebuilds a smooth stride from the wobbly pictures (rebuild.js)
   var UI = window.CoachUI;        // the little movements of the page (ui.js)
 
-  // Where the pose-finding AI lives on the internet.
+  // Where the pose-finding SI lives on the internet.
   var MP_VERSION = "0.10.14";
   var MP_CODE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/vision_bundle.mjs";
   var MP_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/wasm";
-  // Three sizes of the AI. "heavy" is the most accurate (and the slowest),
+  // Three sizes of the SI. "heavy" is the most accurate (and the slowest),
   // "full" and "lite" are the backups if heavy will not start.
   var MP_MODELS = [
     "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task",
@@ -48,11 +48,11 @@
   var MAX_FRAMES = DEV ? 900 : 400;     // never look at more pictures than this
   var FRAME_GAP = DEV ? 1 / 60 : 0.05;  // seconds between pictures (normally 20 per second)
   var DEMO_GAP = 0.1;       // the sample session has 10 poses per second
-  // How sure the AI must be that it sees a joint. (In measuring mode we
+  // How sure the SI must be that it sees a joint. (In measuring mode we
   // accept less: the smoothing and the "throw away broken pushes" step
   // in measure.js deal with the wobblier poses.)
   var MIN_VISIBILITY = DEV ? 0.3 : 0.5;
-  var CROP = 512;           // the zoomed-in picture we hand to the AI is 512 x 512 dots
+  var CROP = 512;           // the zoomed-in picture we hand to the SI is 512 x 512 dots
   var SMALL_SKATER = 0.18;  // skater shorter than this part of the picture = "far away"
 
   // The colors of the signs next to the orange skater (one per grade)
@@ -130,7 +130,7 @@
     targets: window.DEFAULT_TARGETS,
     frames: null,     // the kid's poses, turned to face the same way as the pro
     times: null,      // the time in the video of each pose (seconds)
-    track: null,      // what the AI saw in each pose: joints and box, in video pixels
+    track: null,      // what the SI saw in each pose: joints and box, in video pixels
     rhythm: null,     // the stride rhythm of each pose (which leg pushes, how far)
     flat: null,       // knee and lean measured on the flat picture (side views only)
     span: 2,          // how many poses on each side count as "near" a push
@@ -251,7 +251,7 @@
       state.kidNow = Rb.at(state.rebuilt, i, blend);
       C.setSync({ cycle: state.kidNow.cycle, drawKid: drawSmoothKid, label: "Loop my stride", onButton: startLoop });
     } else {
-      // PICTURE BY PICTURE: the pose the AI saw in this one picture.
+      // PICTURE BY PICTURE: the pose the SI saw in this one picture.
       // Only used when the smooth stride could not be built (fewer than
       // 3 good pictures), and in measuring mode ("?dev" in the address).
       var f = state.analysis.perFrame[i], peak = pushAt(i);
@@ -290,7 +290,7 @@
     if (el.frameInfo.textContent !== info) el.frameInfo.textContent = info;
     if (curve) curve.cursor(i, blend);   // the marker on the curve
 
-    // Show the same moment in the video, with what the AI saw drawn on top.
+    // Show the same moment in the video, with what the SI saw drawn on top.
     if (state.hasVideo) {
       if (!fromVideo && !el.preview.seeking) {
         try { el.preview.currentTime = state.times[i]; } catch (e) { /* video not ready - no problem */ }
@@ -303,7 +303,7 @@
   function showFrame(i) { render(i, 0, false); }
 
   // ---------- The smooth orange skater --------------------------------
-  // One picture from the AI is wobbly, but all the good pictures
+  // One picture from the SI is wobbly, but all the good pictures
   // together tell us HOW this skater skates: how bent the knee is, how
   // far they lean, how far they push, and their rhythm (rebuild.js).
   // The orange skater skates exactly that way, with
@@ -418,10 +418,10 @@
     } else if (!can) {
       // Too few good pictures to rebuild a stride from.
       text = "The coach could not rebuild a smooth stride from this clip, so the " + Theme.word("you") +
-        " skater shows the poses picture by picture, as the AI saw them. " + (r ? r.why : "");
+        " skater shows the poses picture by picture, as the SI saw them. " + (r ? r.why : "");
     } else {
       // Measuring mode ("?dev" in the address).
-      text = "Measuring mode: the " + Theme.word("you") + " skater shows the poses as the AI saw them, picture by picture.";
+      text = "Measuring mode: the " + Theme.word("you") + " skater shows the poses as the SI saw them, picture by picture.";
     }
     el.kidNote.textContent = text;
     el.kidMore.hidden = !more;
@@ -814,9 +814,9 @@
 
   // ---------- Starting a new report ------------------------------------
 
-  // rawFrames = poses straight from the AI. times = seconds for each.
-  // track = what the AI saw in the video for each pose (or null for the sample).
-  // extra = { weights, flat } from a real video: how sure the AI was
+  // rawFrames = poses straight from the SI. times = seconds for each.
+  // track = what the SI saw in the video for each pose (or null for the sample).
+  // extra = { weights, flat } from a real video: how sure the SI was
   //         about each joint, and the flat-picture angles (or null).
   function startReport(rawFrames, times, hasVideo, track, extra) {
     extra = extra || {};
@@ -824,7 +824,7 @@
       return M.normalizeFrames(rawFrames, { smooth: hasVideo, times: times, weights: extra.weights, blur: DEV ? 0.035 : undefined });
     }
     state.frames = cleanUp();
-    // A real video has moments where the AI's 3D guess is no good (the
+    // A real video has moments where the SI's 3D guess is no good (the
     // skater seen from the front, a blurry picture, a lonely moment
     // between two holes). The orange skater only shows the USEFUL
     // moments (see usefulFrames in angles.js). Then we clean up once
@@ -930,7 +930,7 @@
   });
 
   // ---------- Drawing on top of the video --------------------------------
-  // The joints the AI gives us are numbered. These pairs are the "bones"
+  // The joints the SI gives us are numbered. These pairs are the "bones"
   // we draw between them (11 = left shoulder, 23 = left hip, and so on).
   var BONES_2D = [
     [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24],
@@ -1022,9 +1022,9 @@
     say("Skater selected. Press Analyze video.");
   });
 
-  // ---------- The pose-finding AI (MediaPipe) --------------------------
+  // ---------- The pose-finding SI (MediaPipe) --------------------------
 
-  var landmarkerPromise = null; // we only load the AI one time
+  var landmarkerPromise = null; // we only load the SI one time
 
   function loadPoseFinder() {
     if (!landmarkerPromise) {
@@ -1040,7 +1040,7 @@
             minPosePresenceConfidence: DEV ? 0.2 : 0.35
           });
         }
-        // Try the accurate AI on the fast graphics chip first, then the
+        // Try the accurate SI on the fast graphics chip first, then the
         // other choices, until one of them starts.
         var lastError = null;
         for (var m = 0; m < MP_MODELS.length; m++) {
@@ -1141,16 +1141,16 @@
     return gray;
   }
 
-  // The zoomed-in picture we hand to the AI.
+  // The zoomed-in picture we hand to the SI.
   var cropCanvas = document.createElement("canvas");
   cropCanvas.width = cropCanvas.height = CROP;
   var cropContext = cropCanvas.getContext("2d");
 
-  // Cut the window out of the video, zoom it, and ask the AI who is in it.
+  // Cut the window out of the video, zoom it, and ask the SI who is in it.
   // Returns a list of people: { pts, box, world, clear }.
   //   pts   = joints in whole-video pixels      box = the box around them
   //   world = joints in 3D (meters)             clear = can we trust the legs?
-  //   sure  = how sure the AI is about each joint, by name
+  //   sure  = how sure the SI is about each joint, by name
   function lookIn(finder, video, win) {
     cropContext.drawImage(video, win.x, win.y, win.size, win.size, 0, 0, CROP, CROP);
     var result = finder.detect(cropCanvas);
@@ -1165,7 +1165,7 @@
       people.push({
         pts: pts, box: T.boxOf(pts, 0.4), world: world,
         clear: M.poseIsClear(flat, MIN_VISIBILITY),
-        sure: M.mediapipeConfidence(flat) // how sure the AI is about each joint
+        sure: M.mediapipeConfidence(flat) // how sure the SI is about each joint
       });
     }
     return people;

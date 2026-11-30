@@ -1,6 +1,6 @@
 # Starter prompt: Angle Coach (branch `angle-coach`, Claude Opus 5.5)
 
-Read README.md first. Build the simplest working version of the AI Sports Coach as a web page that runs in the browser.
+Read README.md first. Build the simplest working version of the SI Sports Coach as a web page that runs in the browser.
 
 1. Home page: upload a skating video, pick an age (6–12), and pick Beginner or Experienced.
 2. Use a browser pose-detection library (for example MediaPipe Pose) to find the hips, knees, ankles and shoulders in each frame.

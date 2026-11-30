@@ -1,7 +1,7 @@
 // =====================================================================
 //  rebuild.js  --  YOUR STRIDE, REBUILT SMOOTHLY
 //
-//  The AI looks at every picture of the video on its own, and every
+//  The SI looks at every picture of the video on its own, and every
 //  picture comes out a little different. If the orange skater copies
 //  the pictures one by one, it twitches.
 //
@@ -192,7 +192,7 @@
       var g = groups[id].slice().sort(function (a, b) { return b.value - a.value; });
       if (g.length < 3) return;                // a flicker, not a push
       // The second straightest picture: the very straightest one is
-      // often a wobble of the AI.
+      // often a wobble of the SI.
       out.push(g.length >= 5 ? g[1] : g[0]);
     });
     return out;

@@ -8,7 +8,7 @@ var assert = require("assert");
 // --- The box around a person ---
 var pts = [];
 for (var i = 0; i < 10; i++) pts.push({ x: 100 + i * 2, y: 200 + i * 10, v: 0.9 });
-pts.push({ x: 900, y: 900, v: 0.1 }); // a joint the AI is NOT sure about: ignored
+pts.push({ x: 900, y: 900, v: 0.1 }); // a joint the SI is NOT sure about: ignored
 var box = T.boxOf(pts, 0.4);
 assert.strictEqual(box.w, 18); assert.strictEqual(box.h, 90);
 assert.strictEqual(box.cx, 109); assert.strictEqual(box.cy, 245);
@@ -88,7 +88,7 @@ fixed.forEach(function (f) {
   assert.ok(f.neck.x > M.mid(f.lHip, f.rHip).x + 0.1, "skater is not facing forward");
 });
 
-// --- If the AI mixes up left and right, we swap them back ---
+// --- If the SI mixes up left and right, we swap them back ---
 var mixedUp = M.swapSides(stance);
 var repaired = M.normalizeFrames([mixedUp])[0];
 // The skater faces +x, so their left side must be at -z.

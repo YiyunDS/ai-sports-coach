@@ -131,7 +131,7 @@ test("the push number switches legs smoothly, and is the right leg's at the righ
 test("one wild picture hardly moves the smooth numbers", function () {
   var c = clip({ seconds: 6, angles: steady(140, 25, 165) });
   var before = R.strideAngles(c.analysis.perFrame, c.times, { secondsPerCycle: c.pace });
-  c.analysis.perFrame[60].m.kneeBend = 60;      // the AI folds the leg up in one picture
+  c.analysis.perFrame[60].m.kneeBend = 60;      // the SI folds the leg up in one picture
   c.analysis.perFrame[60].m.forwardLean = 80;
   var after = R.strideAngles(c.analysis.perFrame, c.times, { secondsPerCycle: c.pace });
   for (var i = 0; i < c.times.length; i++) {

@@ -113,7 +113,7 @@ tracking still jump. A side-view clip is the next big improvement.
   lengths, keeping each bone's direction.
 - A proper smoothing filter: because we have the whole clip before we
   draw anything, we can smooth forward and backward (a two-pass
-  smoother, weighted by how sure the AI was about each joint). This
+  smoother, weighted by how sure the SI was about each joint). This
   beats the current "middle of 3" filter and does not lag behind.
 - Skates on the ice: find which skate carries the weight (the lower,
   slower one), put it exactly on the ice, and keep the other skate on
@@ -560,7 +560,7 @@ not every picture is captured well. Idea: use the pictures we did
 capture to work out how the skater skates, let a smooth 3D skater skate
 that way, and compare THAT with the pro.
 
-Why this is right: the AI reads every picture on its own, so one picture
+Why this is right: the SI reads every picture on its own, so one picture
 is wobbly. The middle value of many pictures is trustworthy. It is the
 same method we use to measure the pro (`js/measure.js`).
 

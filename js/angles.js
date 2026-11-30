@@ -399,7 +399,7 @@
 
   // ---------- Turning camera poses into our kind of pose --------------
 
-  // MediaPipe (the pose-finding AI) gives 33 numbered points.
+  // MediaPipe (the pose-finding SI) gives 33 numbered points.
   // These are the numbers of the ones we use.
   var MP = {
     lEar: 7, rEar: 8, lShoulder: 11, rShoulder: 12, lElbow: 13, rElbow: 14,
@@ -419,7 +419,7 @@
     return p;
   }
 
-  // Can the AI see the legs and body well enough in this frame?
+  // Can the SI see the legs and body well enough in this frame?
   function poseIsClear(landmarks, minVisibility) {
     var need = [MP.lShoulder, MP.rShoulder, MP.lHip, MP.rHip, MP.lKnee, MP.rKnee, MP.lAnkle, MP.rAnkle];
     return need.every(function (i) {
@@ -428,7 +428,7 @@
     });
   }
 
-  // How sure the AI was about each joint (0 to 1), by joint name.
+  // How sure the SI was about each joint (0 to 1), by joint name.
   function mediapipeConfidence(landmarks) {
     function sure(i) { var v = landmarks[i].visibility; return v === undefined ? 1 : v; }
     var w = {};
@@ -440,10 +440,10 @@
   }
 
   // Knee bend and forward lean measured on the FLAT video picture.
-  // The AI finds joints in the picture much better than it guesses how
+  // The SI finds joints in the picture much better than it guesses how
   // deep they are, so when we film from the side (where knee bend and
   // lean happen right across the picture) the flat numbers are better.
-  //   pts = the AI's 33 points in picture pixels, { x, y } (y goes DOWN)
+  //   pts = the SI's 33 points in picture pixels, { x, y } (y goes DOWN)
   function measureFlat(pts) {
     function P(name) { var q = pts[MP[name]]; return pt(q.x, -q.y, 0); }
     var leftKnee = angleAt(P("lHip"), P("lKnee"), P("lAnkle"));
@@ -452,7 +452,7 @@
     return { kneeA: leftKnee, kneeB: rightKnee, kneeBend: Math.min(leftKnee, rightKnee), forwardLean: angleBetween(back, UP) };
   }
 
-  // Was this pose filmed from the side? In the AI's 3D guess, x goes
+  // Was this pose filmed from the side? In the SI's 3D guess, x goes
   // across the picture and z goes toward the camera. From the side, the
   // skater's "forward" points mostly across the picture.
   //   maxDegrees = how far from a perfect side view still counts (35)
@@ -478,7 +478,7 @@
   }
 
   // ---- Which way is FORWARD for this skater? ----
-  // The AI is good at finding joints but can mix up LEFT and RIGHT,
+  // The SI is good at finding joints but can mix up LEFT and RIGHT,
   // most of all when it sees the skater from behind in a helmet.
   // So we also use something that is always true in hockey: a skater's
   // chest leans forward and their knees point forward.
@@ -494,7 +494,7 @@
             len(sub(pose.rHip, pose.rKnee)) + len(sub(pose.rKnee, pose.rAnkle))) / 2;
   }
 
-  // Swap every left joint with its right twin (for when the AI mixed them up).
+  // Swap every left joint with its right twin (for when the SI mixed them up).
   function swapSides(pose) {
     var out = {};
     Object.keys(pose).forEach(function (k) {
@@ -505,7 +505,7 @@
     return out;
   }
 
-  // Do the legs have a believable shape? When the AI is guessing, it
+  // Do the legs have a believable shape? When the SI is guessing, it
   // often makes a shin three times longer than a thigh. We skip those.
   function limbsLookRight(pose) {
     return ["l", "r"].every(function (s) {
@@ -519,7 +519,7 @@
 
   // ---------- Cleaning up poses from a real video ---------------------
   //
-  // The pose-finding AI guesses every picture on its own, so from one
+  // The pose-finding SI guesses every picture on its own, so from one
   // picture to the next its joints wobble, bones stretch and shrink,
   // and now and then it mixes up the two legs. These helpers fix that.
 
@@ -552,13 +552,13 @@
     return out;
   }
 
-  // From the side, one leg hides behind the other, and the AI sometimes
+  // From the side, one leg hides behind the other, and the SI sometimes
   // swaps them for a picture or two. For every pose we ask: do the legs
   // fit better with the poses around it as they are, or swapped?
   // If swapped fits much better, we swap them back.
   //   Returns { frames, swapped } where swapped[i] = true if we swapped.
   //
-  // The AI also sometimes guesses the whole body turned the wrong way for
+  // The SI also sometimes guesses the whole body turned the wrong way for
   // a moment (most of all when it sees the skater from behind). So we
   // also try turning the pose a little left or right around the hips,
   // and keep the turn that fits the poses around it best.
@@ -633,7 +633,7 @@
   // moments around it:
   //   * moments close in time count a lot, moments farther away count
   //     less (a bell curve about "blur" seconds wide),
-  //   * joints the AI was sure about count more (weights go 0 to 1),
+  //   * joints the SI was sure about count more (weights go 0 to 1),
   //   * a joint that is far from where its neighbors say it should be
   //     (a wild guess) counts almost nothing.
   // Because we look backward AND forward in time, the smooth path does
@@ -685,7 +685,7 @@
     ["rHip", "rKnee"], ["rKnee", "rAnkle"], ["rAnkle", "rHeel"], ["rAnkle", "rToe"]
   ];
 
-  // Real bones never change length. The AI's guesses do. So we measure
+  // Real bones never change length. The SI's guesses do. So we measure
   // each bone's usual (middle) length over the whole clip, and rebuild
   // every pose from the hips outward with those lengths. Each bone keeps
   // the direction it pointed in, so the joint angles do not change.
@@ -784,7 +784,7 @@
 
   // ---------- Which moments are good enough to show in 3D? ------------
   //
-  // From a flat video the AI has to GUESS how deep things are. Seen from
+  // From a flat video the SI has to GUESS how deep things are. Seen from
   // the side, on a sharp picture, that guess is decent. Seen from the
   // front or from behind, or on a blurry picture, it is often wrong, and
   // the 3D skater twists into shapes nobody can skate in. Showing those
@@ -865,7 +865,7 @@
   // Turning, resizing and sliding do NOT change any joint angles.
   //   opts.smooth  = true for real video
   //   opts.times   = the time of each pose in seconds
-  //   opts.weights = for each pose, how sure the AI was about each joint
+  //   opts.weights = for each pose, how sure the SI was about each joint
   function normalizeFrames(frames, opts) {
     if (!frames.length) return [];
     opts = opts || {};
@@ -905,7 +905,7 @@
 
     var out = frames.map(function (f, i) {
       var a = smoothAngles[i], ca = Math.cos(a), sa = Math.sin(a);
-      // If the hips say the skater faces the other way, the AI mixed up
+      // If the hips say the skater faces the other way, the SI mixed up
       // left and right in this pose. Swap them back (and how sure it
       // was about each joint, too).
       if (Math.cos(facingAngle(f) - a) < 0) {

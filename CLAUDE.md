@@ -1,4 +1,4 @@
-# AI Sports Coach: working rules for the 3d-coach branch
+# SI Sports Coach: working rules for the 3d-coach branch
 
 An elementary-school project (a 3rd and a 4th grader, with a parent as
 team leader) for the Presidential SI Challenge. All work happens on the

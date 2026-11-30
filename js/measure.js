@@ -4,7 +4,7 @@
 //  We use this to measure a strong skater (a pro), so the blue "pro" on
 //  the page can skate with real numbers instead of our guesses.
 //
-//  One push is never exactly like the next, and the pose-finding AI is
+//  One push is never exactly like the next, and the pose-finding SI is
 //  a bit wobbly. So we do what scientists do with many measurements:
 //    1. cut the clip into single pushes (right push, left push, ...),
 //    2. throw away the broken ones (far too short or too long, or with
@@ -200,7 +200,7 @@
   }
 
   // ---------- When left and right cannot be trusted --------------------
-  // A TV camera rarely films from exactly the side. Then the AI mixes up
+  // A TV camera rarely films from exactly the side. Then the SI mixes up
   // the left and the right leg, and the careful method above does not
   // work. But one thing is still easy to see: in a strong push, one knee
   // is very straight while the other is clearly bent. So we look for

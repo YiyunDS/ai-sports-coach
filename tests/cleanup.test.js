@@ -50,12 +50,12 @@ test("smoothing brings a jittery clip much closer to the real one", function () 
 
 test("one wild guess hardly moves the smooth path", function () {
   var clip = cleanClip(), shaky = clip.frames.map(function (f) { return M.mapPose(f, function (q) { return q; }); });
-  shaky[30].rAnkle = M.add(shaky[30].rAnkle, M.pt(0, 0.5, 0)); // the AI put the skate half a meter up
+  shaky[30].rAnkle = M.add(shaky[30].rAnkle, M.pt(0, 0.5, 0)); // the SI put the skate half a meter up
   var calm = M.smoothTrack(shaky, clip.times, null);
   assert.ok(M.len(M.sub(calm[30].rAnkle, clip.frames[30].rAnkle)) < 0.05);
 });
 
-test("joints the AI was not sure about count less", function () {
+test("joints the SI was not sure about count less", function () {
   var clip = cleanClip(), shaky = clip.frames.map(function (f) { return M.mapPose(f, function (q) { return q; }); });
   shaky[30].lKnee = M.add(shaky[30].lKnee, M.pt(0.08, 0, 0));
   var sure = clip.frames.map(function () { return {}; });
@@ -102,7 +102,7 @@ test("left and right bones get the same length", function () {
 
 test("every bone keeps one length, and the angles do not change", function () {
   var clip = cleanClip();
-  // Stretch each pose by a different amount, like the AI does.
+  // Stretch each pose by a different amount, like the SI does.
   var stretchy = clip.frames.map(function (f, i) {
     var s = 0.7 + 0.6 * random();
     var hip = M.mid(f.lHip, f.rHip);

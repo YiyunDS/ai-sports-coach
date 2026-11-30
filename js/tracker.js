@@ -3,13 +3,13 @@
 //
 //  A hockey video usually has more than one person in it, the camera
 //  moves, and the skater can be far away and small. If we just asked
-//  the pose-finding AI "where is the person?" on every picture, it
+//  the pose-finding SI "where is the person?" on every picture, it
 //  would jump between different skaters and miss the small ones.
 //
 //  So we do what sports-tracking software does:
 //    1. YOU click the skater once.
 //    2. We cut out a small square "window" of the picture around that
-//       skater and zoom in on it, so the AI sees the skater nice and big.
+//       skater and zoom in on it, so the SI sees the skater nice and big.
 //    3. On the next picture we look near where the skater just was
 //       (and guess a bit ahead, in the direction they were moving).
 //    4. If we find several people, we keep the one that is in the right
@@ -26,7 +26,7 @@
 
   // The box around a person.
   //   pts = their joints as [{ x, y, v }] in picture pixels. v = how sure
-  //         the AI is that it can see that joint (0 to 1).
+  //         the SI is that it can see that joint (0 to 1).
   // Returns { cx, cy, w, h } = the middle, width and height of the box.
   function boxOf(pts, minV) {
     var seen = pts.filter(function (p) { return p.v >= minV; });
@@ -64,7 +64,7 @@
     return { cx: cur.cx + 0.7 * (cur.cx - prev.cx), cy: cur.cy + 0.7 * (cur.cy - prev.cy) };
   }
 
-  // Pick our skater out of the people the AI found in the window.
+  // Pick our skater out of the people the SI found in the window.
   //   boxes  = a box for each person found
   //   guess  = where we expect our skater ({ cx, cy })
   //   last   = our skater's last box (for the size check)
@@ -142,7 +142,7 @@
     return (changes[n - 1] + changes[n - 2] + changes[n - 3]) / 3 > 0.11 * more;
   }
 
-  // Is part of the skater outside the picture? Then the AI is guessing
+  // Is part of the skater outside the picture? Then the SI is guessing
   // where the hidden joints are, and we should not measure this moment.
   // We say yes if the box around them touches the edge of the picture.
   //   margin = how close to the edge counts as touching (part of the picture)
